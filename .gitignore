@@ -1,0 +1,9 @@
+# Only deploy HTML files - keep copy/research local
+research/
+copy/
+assets/
+reports/
+intake/
+funnels/
+client-profile.md
+*.md

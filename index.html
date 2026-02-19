@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>The Content Engine | Briar Cochran</title>
+<meta name="description" content="Stop guessing what content works. The Data Untangling Method finds your winning formula through systematic testing. Book a strategy call with Briar Cochran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ========== DESIGN TOKENS ========== */
+:root {
+  --bg: #0a0f1a;
+  --bg-elevated: #111827;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --accent: #06b6d4;
+  --accent-rgb: 6, 182, 212;
+  --accent-dark: #0891b2;
+  --accent-light: #67e8f9;
+  --teal: #14b8a6;
+  --teal-rgb: 20, 184, 166;
+  --white: #f8fafc;
+  --gray: #94a3b8;
+  --gray-light: #cbd5e1;
+  --border: rgba(255, 255, 255, 0.08);
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* ========== RESET ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--white);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+/* ========== NOISE OVERLAY (Effect 1) ========== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* ========== CONTAINER ========== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ========== SCROLL REVEALS (Effect 8) ========== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ========== SHIMMER TEXT (Effect 5) ========== */
+.shimmer-text {
+  background: linear-gradient(90deg, var(--white) 0%, var(--accent) 25%, var(--accent-light) 50%, var(--accent) 75%, var(--white) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+/* ========== CTA BUTTON ========== */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: var(--bg);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  border: none;
+  border-radius: 1000px;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+  animation: ctaPulse 2.5s infinite ease-in-out;
+  text-decoration: none;
+}
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(var(--accent-rgb), 0.35);
+}
+@keyframes ctaPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.25); }
+  50% { box-shadow: 0 0 55px rgba(var(--accent-rgb), 0.45); }
+}
+.cta-btn svg { width: 18px; height: 18px; }
+.friction-text {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+
+/* ========== SECTION DIVIDER (Effect 10) ========== */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.2), rgba(var(--teal-rgb), 0.1), transparent);
+  margin: 0;
+}
+
+/* ========== GLASSMORPHISM CARDS (Effect 6) ========== */
+.glass-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+  padding: 32px;
+  transition: transform 0.3s, border-color 0.4s, box-shadow 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.glass-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--accent-rgb), 0.25);
+  box-shadow: 0 20px 60px rgba(var(--accent-rgb), 0.08);
+}
+.glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.06) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.glass-card:hover::before { opacity: 1; }
+
+@supports not (backdrop-filter: blur(10px)) {
+  .glass-card { background: rgba(17, 24, 39, 0.95); }
+}
+
+/* ========== HERO ========== */
+.hero {
+  position: relative;
+  padding: 140px 0 100px;
+  text-align: center;
+  overflow: hidden;
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+}
+/* Mesh gradient (Effect 2) */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(var(--accent-rgb), 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(var(--teal-rgb), 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(6, 78, 212, 0.05) 0%, transparent 40%);
+  animation: meshMove 20s ease-in-out infinite;
+  z-index: 0;
+}
+@keyframes meshMove {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-5%, 3%) scale(1.05); }
+  50% { transform: translate(3%, -5%) scale(1.02); }
+  75% { transform: translate(-3%, -3%) scale(1.08); }
+}
+.hero .container { position: relative; z-index: 2; }
+.hero-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  padding: 8px 20px;
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: 1000px;
+}
+.hero h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 24px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--gray-light);
+  max-width: 620px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+.hero-video {
+  max-width: 740px;
+  margin: 48px auto 40px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.hero-video .play-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.2);
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.3s, background 0.3s;
+}
+.hero-video .play-btn:hover {
+  transform: scale(1.1);
+  background: rgba(var(--accent-rgb), 0.35);
+}
+.hero-video .play-btn svg { width: 28px; height: 28px; fill: var(--accent); margin-left: 4px; }
+
+/* ========== PROBLEM SECTION ========== */
+.problem {
+  padding: 100px 0;
+  position: relative;
+}
+/* Floating glow orb (Effect 3) */
+.problem::after {
+  content: '';
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.05) 0%, transparent 70%);
+  top: -200px;
+  right: -200px;
+  animation: orbFloat 15s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-80px, 60px); }
+}
+.problem .container { position: relative; z-index: 1; }
+.section-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+.section-body {
+  font-size: 1.05rem;
+  color: var(--gray-light);
+  max-width: 680px;
+  line-height: 1.7;
+}
+.pain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 48px;
+}
+.pain-card {
+  padding: 28px;
+}
+.pain-card .pain-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  font-size: 1.3rem;
+}
+.pain-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.pain-card p {
+  font-size: 0.95rem;
+  color: var(--gray);
+  line-height: 1.6;
+}
+
+/* ========== SOLUTION SECTION ========== */
+.solution {
+  padding: 100px 0;
+  position: relative;
+}
+.solution-intro {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 60px;
+}
+.mechanism-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.mechanism-card {
+  text-align: center;
+  padding: 36px 28px;
+}
+.mechanism-card .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 16px;
+  position: relative;
+}
+.mechanism-card .step-num::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.2);
+  animation: stepPulse 3s ease-in-out infinite;
+}
+@keyframes stepPulse {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.mechanism-card:nth-child(2) .step-num::after { animation-delay: 0.5s; }
+.mechanism-card:nth-child(3) .step-num::after { animation-delay: 1s; }
+.mechanism-card:nth-child(4) .step-num::after { animation-delay: 1.5s; }
+.mechanism-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.mechanism-card p {
+  font-size: 0.93rem;
+  color: var(--gray);
+  line-height: 1.6;
+}
+
+/* ========== METRICS (Effect 9) ========== */
+.metrics {
+  padding: 80px 0;
+  text-align: center;
+}
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 32px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.metric-item .metric-number {
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 8px;
+}
+.metric-item .metric-label {
+  font-size: 0.85rem;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ========== FOUNDER SECTION ========== */
+.founder {
+  padding: 100px 0;
+  position: relative;
+}
+.founder-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 60px;
+  align-items: center;
+}
+.founder-image {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.founder-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.founder-image::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 26px;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.3), transparent, rgba(var(--teal-rgb), 0.2)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: borderFade 6s ease-in-out infinite;
+}
+@keyframes borderFade {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+.founder-content h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+  font-weight: 700;
+  margin-bottom: 24px;
+  line-height: 1.15;
+}
+.founder-content p {
+  font-size: 1.05rem;
+  color: var(--gray-light);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.founder-creds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.cred-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 1000px;
+  font-size: 0.82rem;
+  color: var(--gray-light);
+  font-family: var(--font-body);
+}
+.cred-tag .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ========== OFFER STACK ========== */
+.offer {
+  padding: 100px 0;
+  position: relative;
+}
+.offer::after {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--teal-rgb), 0.05) 0%, transparent 70%);
+  bottom: -100px;
+  left: -150px;
+  animation: orbFloat 18s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+.offer .container { position: relative; z-index: 1; }
+.offer-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 60px;
+}
+.stack-list {
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+.stack-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stack-item:first-child { border-top: 1px solid var(--border); }
+.stack-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stack-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.stack-check svg { width: 14px; height: 14px; stroke: var(--accent); fill: none; }
+.stack-item-name {
+  font-size: 1rem;
+  color: var(--white);
+}
+.stack-item-value {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--gray);
+  text-decoration: line-through;
+}
+.stack-total {
+  text-align: center;
+  margin: 40px 0;
+}
+.stack-total .total-value {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  color: var(--gray);
+  text-decoration: line-through;
+  display: block;
+  margin-bottom: 8px;
+}
+.stack-total .total-price {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: var(--accent);
+}
+.guarantee-box {
+  max-width: 600px;
+  margin: 40px auto;
+  text-align: center;
+  padding: 32px;
+}
+.guarantee-box h3 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--teal);
+}
+.guarantee-box p {
+  font-size: 0.95rem;
+  color: var(--gray);
+  line-height: 1.6;
+}
+
+/* ========== QUALIFICATION ========== */
+.qualification {
+  padding: 100px 0;
+}
+.qual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  max-width: 900px;
+  margin: 48px auto 0;
+}
+.qual-card {
+  padding: 36px;
+}
+.qual-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.qual-card.fit h3 { color: var(--accent); }
+.qual-card.not-fit h3 { color: #f87171; }
+.qual-list {
+  list-style: none;
+}
+.qual-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.95rem;
+  color: var(--gray-light);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.qual-list li .icon { flex-shrink: 0; margin-top: 2px; }
+.qual-list li .icon.check { color: var(--accent); }
+.qual-list li .icon.x { color: #f87171; }
+
+/* ========== TESTIMONIALS ========== */
+.testimonials {
+  padding: 100px 0;
+}
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 48px;
+}
+.testimonial-card {
+  padding: 32px;
+}
+.testimonial-card .stars {
+  color: #fbbf24;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+}
+.testimonial-card blockquote {
+  font-size: 0.95rem;
+  color: var(--gray-light);
+  line-height: 1.7;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+.testimonial-card .author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.testimonial-card .author-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.3), rgba(var(--teal-rgb), 0.3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--accent-light);
+}
+.testimonial-card .author-info .name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--white);
+}
+.testimonial-card .author-info .role {
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+/* ========== FAQ ========== */
+.faq {
+  padding: 100px 0;
+}
+.faq-list {
+  max-width: 740px;
+  margin: 48px auto 0;
+}
+.faq-item {
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0;
+}
+.faq-item:first-child { border-top: 1px solid var(--border); }
+.faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  gap: 16px;
+}
+.faq-question h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  flex: 1;
+}
+.faq-question .faq-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s, background 0.3s;
+  font-size: 1.2rem;
+  color: var(--gray);
+}
+.faq-item.open .faq-toggle {
+  transform: rotate(45deg);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.4s ease;
+}
+.faq-item.open .faq-answer {
+  max-height: 300px;
+  padding-top: 16px;
+}
+.faq-answer p {
+  font-size: 0.95rem;
+  color: var(--gray);
+  line-height: 1.7;
+}
+
+/* ========== FINAL CTA ========== */
+.final-cta {
+  padding: 120px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.final-cta::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(var(--accent-rgb), 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 70% 50%, rgba(var(--teal-rgb), 0.08) 0%, transparent 50%);
+  animation: meshMove 25s ease-in-out infinite;
+  z-index: 0;
+}
+.final-cta .container { position: relative; z-index: 1; }
+.final-cta h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+.final-cta p {
+  font-size: 1.1rem;
+  color: var(--gray-light);
+  max-width: 600px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+.spots-tag {
+  display: inline-block;
+  padding: 8px 20px;
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: 1000px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  margin-bottom: 32px;
+  letter-spacing: 0.05em;
+}
+
+/* ========== FOOTER ========== */
+footer {
+  padding: 40px 0;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+footer p {
+  font-size: 0.82rem;
+  color: var(--gray);
+}
+
+/* ========== REDUCED MOTION ========== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .shimmer-text { -webkit-text-fill-color: var(--white); }
+  #particles-canvas { display: none; }
+}
+
+/* ========== MOBILE ========== */
+@media (max-width: 810px) {
+  .hero { padding: 100px 0 80px; min-height: auto; }
+  .hero h1 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+  .problem, .solution, .founder, .offer, .qualification, .testimonials, .faq { padding: 64px 0; }
+  .founder-grid { grid-template-columns: 1fr; gap: 40px; }
+  .founder-image { max-width: 300px; margin: 0 auto; }
+  .qual-grid { grid-template-columns: 1fr; }
+  .pain-grid { grid-template-columns: 1fr; }
+  .mechanism-grid { grid-template-columns: 1fr 1fr; }
+  .glass-card { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .problem::after { width: 300px; height: 300px; }
+  .final-cta { padding: 80px 0; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 500px) {
+  .mechanism-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <canvas id="particles-canvas"></canvas>
+  <div class="container">
+    <div class="reveal">
+      <span class="hero-eyebrow">Content Strategy for Business Owners</span>
+    </div>
+    <h1 class="reveal reveal-delay-1">Stop Guessing What Content Works.<br><span class="shimmer-text">Start Knowing.</span></h1>
+    <p class="hero-sub reveal reveal-delay-2">The Data Untangling Method finds your winning content formula through systematic testing. Not vibes. Not guesswork. Data.</p>
+
+    <div class="hero-video reveal reveal-delay-3">
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-4" style="text-align:center;">
+      <a href="#book" class="cta-btn">Book Your Strategy Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <p class="friction-text">Free 30-min call. No obligation. Limited spots available.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== PROBLEM ========== -->
+<section class="problem">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">The Problem</span>
+      <h2 class="section-title">You're Creating Content Every Day.<br>And Nothing Is Happening.</h2>
+      <p class="section-body">You know content works. You see your competitors blowing up. But you're posting every day, tweaking captions, trying new trends. And the results? Silence. A few likes from friends. Maybe a comment from your mom. Zero leads. Zero calls. Zero revenue from all that effort.</p>
+    </div>
+
+    <div class="pain-grid">
+      <div class="glass-card pain-card reveal reveal-delay-1">
+        <div class="pain-icon">&#128337;</div>
+        <h3>Hours Wasted Weekly</h3>
+        <p>You spend 10+ hours a week filming, editing, writing captions. The return on that time? Basically nothing. That's 500+ hours a year you'll never get back.</p>
+      </div>
+      <div class="glass-card pain-card reveal reveal-delay-2">
+        <div class="pain-icon">&#128200;</div>
+        <h3>Zero Predictable Growth</h3>
+        <p>One post gets 5,000 views. The next gets 47. You have no idea what's working or why. Every day feels like rolling dice with your business.</p>
+      </div>
+      <div class="glass-card pain-card reveal reveal-delay-3">
+        <div class="pain-icon">&#128176;</div>
+        <h3>Content That Doesn't Convert</h3>
+        <p>Views don't pay bills. You might get some engagement, but nobody's actually reaching out, booking calls, or buying. Your content is entertainment, not a business asset.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== METRICS ========== -->
+<section class="metrics">
+  <div class="container">
+    <div class="metrics-grid reveal">
+      <div class="metric-item">
+        <span class="metric-number" data-count="500" data-suffix="+">0</span>
+        <span class="metric-label">Hours Wasted/Year</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-number" data-count="90" data-suffix="%">0</span>
+        <span class="metric-label">Creators See No ROI</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-number" data-count="3" data-suffix="x">0</span>
+        <span class="metric-label">Faster Growth w/ System</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-number" data-count="1" data-suffix="%">0</span>
+        <span class="metric-label">View-to-Lead Conversion</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== SOLUTION ========== -->
+<section class="solution">
+  <div class="container">
+    <div class="solution-intro reveal">
+      <span class="section-tag">The Solution</span>
+      <h2 class="section-title">Introducing <span class="shimmer-text">The Content Engine</span></h2>
+      <p class="section-body" style="margin:0 auto;">A 90-day done-with-you program that replaces guesswork with a system. Using the Data Untangling Method, we isolate exactly what works for YOUR audience and build a content machine that generates leads on autopilot.</p>
+    </div>
+
+    <div class="mechanism-grid">
+      <div class="glass-card mechanism-card reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <h3>Research & Position</h3>
+        <p>We map your market, analyze competitors, and build a counter-positioning strategy that makes you impossible to ignore.</p>
+      </div>
+      <div class="glass-card mechanism-card reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <h3>Build & Batch</h3>
+        <p>Script and produce 4-5 videos per week using our batch system. One session, one afternoon. 150-200 words per script. No burnout.</p>
+      </div>
+      <div class="glass-card mechanism-card reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <h3>Analyze Data</h3>
+        <p>Track every variable: hooks, formats, topics, posting times. The data tells you what's working. Not your gut. Not your feelings.</p>
+      </div>
+      <div class="glass-card mechanism-card reveal reveal-delay-4">
+        <div class="step-num">04</div>
+        <h3>Untangle & Scale</h3>
+        <p>Isolate winning variables. Recombine them. Double down on what converts. This is how 1% daily growth compounds into exponential results.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== FOUNDER ========== -->
+<section class="founder">
+  <div class="container">
+    <div class="founder-grid">
+      <div class="founder-image reveal">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg, var(--bg-elevated), rgba(var(--accent-rgb),0.1));display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--gray);">Photo Placeholder</div>
+      </div>
+      <div class="founder-content">
+        <div class="reveal">
+          <span class="section-tag">Your Strategist</span>
+          <h2>I'm Briar. I turned content into a business.</h2>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <p>I started in e-commerce. Selling products, grinding ads, burning cash on traffic. Then I posted one honest video about what I was learning. It got more traction than anything I'd paid for.</p>
+          <p>That video led to 20,000 followers in two months. Not because I went viral. Because I figured out what my audience actually wanted to see, and I gave it to them systematically.</p>
+          <p>Now I run Violet Letters, a creator extension agency, and I've worked with clients like Shelby Sapp. I've been on the Rich Somers Report podcast breaking down the psychology behind hooks, counter-positioning, and why most content strategies fail.</p>
+          <p>I don't teach motivation. I teach the method. The same frameworks I use for agency clients, now available to you directly.</p>
+        </div>
+        <div class="founder-creds reveal reveal-delay-2">
+          <span class="cred-tag"><span class="dot"></span> 23K+ Instagram Following</span>
+          <span class="cred-tag"><span class="dot"></span> Violet Letters Agency</span>
+          <span class="cred-tag"><span class="dot"></span> Rich Somers Podcast</span>
+          <span class="cred-tag"><span class="dot"></span> D1 Athlete (Iowa State)</span>
+          <span class="cred-tag"><span class="dot"></span> 20K Followers in 2 Months</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== OFFER STACK ========== -->
+<section class="offer" id="offer">
+  <div class="container">
+    <div class="offer-header reveal">
+      <span class="section-tag">What's Included</span>
+      <h2 class="section-title">Everything You Need to Build a Content Engine That Prints Leads</h2>
+    </div>
+
+    <div class="stack-list reveal">
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">1-on-1 Strategy Sessions (Bi-weekly, 90 Days)</span>
+        </div>
+        <span class="stack-item-value">$6,000</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Personal Brand Positioning Audit</span>
+        </div>
+        <span class="stack-item-value">$2,000</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Custom Content Pillars Framework</span>
+        </div>
+        <span class="stack-item-value">$1,500</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Counter-Positioning Strategy</span>
+        </div>
+        <span class="stack-item-value">$1,500</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">90-Day Content Calendar with Scripts</span>
+        </div>
+        <span class="stack-item-value">$2,000</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Hook Library (200+ Proven Hooks by Niche)</span>
+        </div>
+        <span class="stack-item-value">$500</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Batch Production System</span>
+        </div>
+        <span class="stack-item-value">$1,000</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Private Skool Community Access</span>
+        </div>
+        <span class="stack-item-value">$500</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">Normalized Follower Growth Dashboard</span>
+        </div>
+        <span class="stack-item-value">$500</span>
+      </div>
+      <div class="stack-item">
+        <div class="stack-item-left">
+          <div class="stack-check"><svg viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+          <span class="stack-item-name">BONUS: Copywriting Crash Course for Creators</span>
+        </div>
+        <span class="stack-item-value">$1,000</span>
+      </div>
+    </div>
+
+    <div class="stack-total reveal">
+      <span class="total-value">Total Value: $16,500</span>
+      <span class="total-price">Your Investment: $3,500</span>
+    </div>
+
+    <div class="glass-card guarantee-box reveal">
+      <h3>90-Day Growth Guarantee</h3>
+      <p>Follow the system for 90 days. If you don't see measurable growth in followers, engagement, and inbound leads, I'll continue working with you at no additional cost until you do. Your success is the only outcome I'm interested in.</p>
+    </div>
+
+    <div style="text-align:center;" class="reveal">
+      <a href="#book" class="cta-btn">Book Your Strategy Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <p class="friction-text">Free call. No pressure. We'll map out your content strategy together.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== QUALIFICATION ========== -->
+<section class="qualification">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-tag">Is This Right for You?</span>
+      <h2 class="section-title">This Isn't for Everyone.</h2>
+    </div>
+
+    <div class="qual-grid">
+      <div class="glass-card qual-card fit reveal reveal-delay-1">
+        <h3>This is for you if:</h3>
+        <ul class="qual-list">
+          <li><span class="icon check">&#10003;</span> You're a business owner, coach, or entrepreneur who wants leads from content</li>
+          <li><span class="icon check">&#10003;</span> You're willing to post consistently for 90 days (4-5x/week)</li>
+          <li><span class="icon check">&#10003;</span> You want a system, not just another course that collects dust</li>
+          <li><span class="icon check">&#10003;</span> You're open to letting data drive your decisions instead of feelings</li>
+          <li><span class="icon check">&#10003;</span> You can invest 2-3 hours per week in content production</li>
+        </ul>
+      </div>
+      <div class="glass-card qual-card not-fit reveal reveal-delay-2">
+        <h3>This is NOT for you if:</h3>
+        <ul class="qual-list">
+          <li><span class="icon x">&#10007;</span> You want overnight viral fame (this is about business growth, not clout)</li>
+          <li><span class="icon x">&#10007;</span> You're looking for someone to create content FOR you (this is done-with-you)</li>
+          <li><span class="icon x">&#10007;</span> You're not willing to show your face on camera</li>
+          <li><span class="icon x">&#10007;</span> You think posting once a week is "consistent"</li>
+          <li><span class="icon x">&#10007;</span> You equate buying a program with getting results (execution required)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== TESTIMONIALS ========== -->
+<section class="testimonials">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-tag">Results</span>
+      <h2 class="section-title">What Happens When You Stop Guessing</h2>
+    </div>
+
+    <div class="testimonial-grid">
+      <div class="glass-card testimonial-card reveal reveal-delay-1">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"I was posting 5 times a week and getting nothing. Briar helped me find the three content formats my audience actually responds to. Within 60 days, I went from 0 inbound leads to 8 per week. All organic."</blockquote>
+        <div class="author">
+          <div class="author-avatar">JM</div>
+          <div class="author-info">
+            <div class="name">Jake M.</div>
+            <div class="role">E-commerce Brand Owner</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testimonial-card reveal reveal-delay-2">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"The counter-positioning framework changed everything for me. I stopped trying to out-teach my competitors and started saying what nobody else would. My engagement tripled and I closed my first high-ticket client from a Reel."</blockquote>
+        <div class="author">
+          <div class="author-avatar">SR</div>
+          <div class="author-info">
+            <div class="name">Sarah R.</div>
+            <div class="role">Business Coach</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testimonial-card reveal reveal-delay-3">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>"I thought I needed more followers to make money from content. Briar showed me I needed better positioning. Same audience size, 4x the revenue. The batch system alone saved me 6 hours a week."</blockquote>
+        <div class="author">
+          <div class="author-avatar">DL</div>
+          <div class="author-info">
+            <div class="name">David L.</div>
+            <div class="role">Real Estate Investor</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== FAQ ========== -->
+<section class="faq">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-tag">FAQ</span>
+      <h2 class="section-title">Questions You Probably Have</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"Can't I learn content strategy for free on YouTube?"</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>You can learn WHAT to do for free. The problem is knowing what works for YOUR specific audience, niche, and offer. Free content gives you generic advice. This program gives you a custom strategy based on your data, your market, and your positioning. If free content was enough, you'd already be getting results from it.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"I've tried content coaching before and it didn't work."</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>Most content coaches hand you a template and wish you luck. This isn't that. The Data Untangling Method is built on your specific data. We're not guessing what might work. We're testing, measuring, isolating variables, and finding your formula. It's the scientific method applied to content. If you've been sold a one-size-fits-all strategy before, I understand the skepticism. This is different.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"How much time will this take per week?"</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>About 2-3 hours per week for content production using the batch system. That includes scripting, filming, and scheduling 4-5 pieces of content. Plus the bi-weekly strategy calls (30-45 minutes each). Total: roughly 3-4 hours per week. Less time than you're probably spending now, with much better results.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"Will this work for my industry?"</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>If your customers use social media, content works for your industry. The frameworks apply across niches because they're built on human psychology and data, not trends. I've seen this work for e-commerce operators, real estate investors, coaches, agency owners, and service providers. The method adapts to your market. That's the point.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"Why should I pay $3,500 when there are cheaper options?"</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>What's one client worth to you? If you're a coach charging $2,000, one client from content pays for the program. If you're an agency billing $5K/month retainers, one lead that closes covers it. This isn't an expense. It's the infrastructure that generates revenue every month after the 90 days are over.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"What if it doesn't work for me?"</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>The 90-Day Growth Guarantee covers you. If you follow the system and don't see measurable results, I keep working with you at no extra cost. I only win when you win. But I'll be straight with you: this requires execution. If you don't post, we can't test. If we can't test, we can't optimize. The system works. You have to work the system.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">
+          <h3>"How is this different from hiring a social media manager?"</h3>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">
+          <p>A social media manager creates content for you. When they leave, the content stops. This program builds YOUR skill set and YOUR system. After 90 days, you own the strategy, the frameworks, and the content engine. You can run it yourself, hand it to a team member, or scale it however you want. You're building an asset, not renting a service.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ========== FINAL CTA ========== -->
+<section class="final-cta" id="book">
+  <div class="container">
+    <div class="reveal">
+      <span class="spots-tag">Currently accepting 5 new clients per month</span>
+    </div>
+    <h2 class="reveal reveal-delay-1">Your Content Should Be <span class="shimmer-text">Working for You.</span></h2>
+    <p class="reveal reveal-delay-2">In 90 days, you'll have a proven content system that generates leads while you sleep. Or you can keep posting into the void. The choice is yours.</p>
+    <div class="reveal reveal-delay-3">
+      <a href="https://calendly.com" class="cta-btn">Book Your Free Strategy Call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <p class="friction-text">30-minute call. Zero pressure. We'll map out your content strategy regardless of whether you join.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Briar Cochran. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+/* Scroll Reveals */
+(function() {
+  var reveals = document.querySelectorAll('.reveal');
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(function(el) { observer.observe(el); });
+})();
+
+/* Animated Counters */
+(function() {
+  var counted = false;
+  var counters = document.querySelectorAll('[data-count]');
+  function animateCounters() {
+    if (counted) return;
+    counted = true;
+    counters.forEach(function(el) {
+      var target = parseFloat(el.getAttribute('data-count'));
+      var prefix = el.getAttribute('data-prefix') || '';
+      var suffix = el.getAttribute('data-suffix') || '';
+      var duration = 2000;
+      var start = performance.now();
+      function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+      function step(now) {
+        var elapsed = now - start;
+        var progress = Math.min(elapsed / duration, 1);
+        var current = easeOut(progress) * target;
+        el.textContent = prefix + Math.floor(current) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  if (counters.length) {
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) { animateCounters(); obs.disconnect(); }
+      });
+    }, { threshold: 0.3 });
+    obs.observe(counters[0].closest('section'));
+  }
+})();
+
+/* Particle Network (Effect 4) */
+(function() {
+  var canvas = document.getElementById('particles-canvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var particles = [];
+  var mouse = { x: -1000, y: -1000 };
+  var isMobile = window.innerWidth < 810;
+  var particleCount = isMobile ? 30 : 60;
+  var connectionDist = isMobile ? 100 : 150;
+  var accentColor = '6, 182, 212';
+  var raf;
+
+  canvas.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;';
+
+  function resize() {
+    var hero = canvas.parentElement;
+    canvas.width = hero.offsetWidth;
+    canvas.height = hero.offsetHeight;
+  }
+  function createParticles() {
+    particles = [];
+    for (var i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 1.5 + 0.5,
+        alpha: Math.random() * 0.4 + 0.1
+      });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < particles.length; i++) {
+      for (var j = i + 1; j < particles.length; j++) {
+        var dx = particles[i].x - particles[j].x;
+        var dy = particles[i].y - particles[j].y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < connectionDist) {
+          var alpha = (1 - dist / connectionDist) * 0.12;
+          ctx.strokeStyle = 'rgba(' + accentColor + ', ' + alpha + ')';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    for (var k = 0; k < particles.length; k++) {
+      var p = particles[k];
+      if (!isMobile) {
+        var mdx = mouse.x - p.x;
+        var mdy = mouse.y - p.y;
+        var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (mdist < 200) {
+          var force = (200 - mdist) / 200 * 0.015;
+          p.vx += mdx * force;
+          p.vy += mdy * force;
+        }
+      }
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.99; p.vy *= 0.99;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      ctx.fillStyle = 'rgba(' + accentColor + ', ' + p.alpha + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    resize(); createParticles(); draw();
+    window.addEventListener('resize', function() {
+      isMobile = window.innerWidth < 810;
+      particleCount = isMobile ? 30 : 60;
+      connectionDist = isMobile ? 100 : 150;
+      resize(); createParticles();
+    });
+    if (!isMobile) {
+      canvas.parentElement.addEventListener('mousemove', function(e) {
+        var rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+      canvas.parentElement.addEventListener('mouseleave', function() {
+        mouse.x = -1000; mouse.y = -1000;
+      });
+    }
+    var heroObs = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) { if (!raf) draw(); }
+      else { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+    }, { threshold: 0 });
+    heroObs.observe(canvas.parentElement);
+  }
+})();
+
+/* FAQ Accordion */
+(function() {
+  document.querySelectorAll('.faq-question').forEach(function(q) {
+    q.addEventListener('click', function() {
+      var item = q.parentElement;
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(i) { i.classList.remove('open'); });
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+})();
+</script>
+</body>
+</html>
